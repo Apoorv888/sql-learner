@@ -72,7 +72,10 @@ def create_app() -> Flask:
         
     return app
 
+app = create_app()
+
 if __name__ == "__main__":
-    app = create_app()
-    logger.info("Starting SQL Learner at http://%s:%s", config.HOST, config.PORT)
-    app.run(host=config.HOST, port=config.PORT, debug=config.DEBUG)
+    port = int(os.environ.get("PORT", config.PORT))
+    host = os.environ.get("HOST", "0.0.0.0")
+    logger.info("Starting SQL Learner at http://%s:%s", host, port)
+    app.run(host=host, port=port, debug=config.DEBUG)
