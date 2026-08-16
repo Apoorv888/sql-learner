@@ -1,10 +1,73 @@
 {% extends "base.html" %}
-{% block title %}Mock Interview Mode — SQL Learner{% endblock %}
+
+{% block title %}Mock SQL Technical Interview — SQL Learner{% endblock %}
+
 {% block content %}
-<div style="padding: 28px 32px; max-width: 1400px; margin: 0 auto; width: 100%;">
-    <h1 style="font-size: 22px; font-weight: 800; margin-bottom: 20px;">Real-World Mock Interview Engine</h1>
-    <div class="card">
-        <p style="color: var(--text-muted);">Timed challenges and comprehensive interview problem evaluation.</p>
+<div style="padding: 28px 32px; max-width: 1200px; margin: 0 auto; width: 100%;">
+    <div style="margin-bottom: 24px;">
+        <h1 style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">Real-World Mock SQL Interview</h1>
+        <p style="color: var(--text-muted); font-size: 14px;">
+            Simulate realistic analytics and data engineering interviews with timed multi-step challenges spanning JOINs, CTEs, and Window Functions.
+        </p>
+    </div>
+
+    <div class="card" style="padding: 28px; background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9)); margin-bottom: 24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+            <div>
+                <span class="badge badge-hard" style="margin-bottom:6px;">Interview Simulator</span>
+                <h2 style="font-size: 20px; font-weight: 800; color:#fff;">Standard Senior Analyst / Analytics Engineer SQL Loop</h2>
+                <p style="color: var(--text-muted); font-size: 13.5px; max-width: 600px; margin-top:4px;">
+                    Test your ability to solve complex business queries under time constraints. Includes window ranking, running totals, and chained CTEs.
+                </p>
+            </div>
+            <div style="display:flex; gap:12px;">
+                <a href="/workbench/prob_019_chained_cte_metrics" class="btn btn-primary btn-lg">
+                    <i class="fa-solid fa-play"></i> Start Challenge 1 (Chained CTEs)
+                </a>
+                <a href="/workbench/prob_020_window_dense_rank_salary" class="btn btn-outline btn-lg">
+                    <i class="fa-solid fa-bolt"></i> Start Challenge 2 (Window Functions)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interview Problem Set -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+        <div class="card" style="padding: 18px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                <span class="badge badge-medium">Level 5: Subqueries</span>
+                <span style="font-size:12px; color:var(--text-dim);"><i class="fa-solid fa-stopwatch"></i> 15 Mins</span>
+            </div>
+            <h3 style="font-size:15px; font-weight:700; color:#fff; margin-bottom:6px;">Multi-Category E-commerce Shoppers</h3>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">
+                Identify high-intent customers who cross-purchased across multiple distinct product categories without Cartesian explosions.
+            </p>
+            <a href="/workbench/prob_017_customers_purchased_both" class="btn btn-outline btn-sm" style="width:100%;">Launch Interview Problem</a>
+        </div>
+
+        <div class="card" style="padding: 18px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                <span class="badge badge-hard">Level 6: CTEs</span>
+                <span style="font-size:12px; color:var(--text-dim);"><i class="fa-solid fa-stopwatch"></i> 20 Mins</span>
+            </div>
+            <h3 style="font-size:15px; font-weight:700; color:#fff; margin-bottom:6px;">Department Cost Ratio with Chained CTEs</h3>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">
+                Compute department payroll percentages against company total payroll using modular multi-CTE architectures.
+            </p>
+            <a href="/workbench/prob_019_chained_cte_metrics" class="btn btn-outline btn-sm" style="width:100%;">Launch Interview Problem</a>
+        </div>
+
+        <div class="card" style="padding: 18px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                <span class="badge badge-medium">Level 7: Window Functions</span>
+                <span style="font-size:12px; color:var(--text-dim);"><i class="fa-solid fa-stopwatch"></i> 15 Mins</span>
+            </div>
+            <h3 style="font-size:15px; font-weight:700; color:#fff; margin-bottom:6px;">Department Salary Ranking with DENSE_RANK</h3>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">
+                Partition employee tables and calculate relative compensation rank without collapsing rows.
+            </p>
+            <a href="/workbench/prob_020_window_dense_rank_salary" class="btn btn-outline btn-sm" style="width:100%;">Launch Interview Problem</a>
+        </div>
     </div>
 </div>
 {% endblock %}

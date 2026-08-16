@@ -35,12 +35,14 @@ def create_app() -> Flask:
     from src.routes.sql_api import sql_api
     from src.routes.session_api import session_api
     from src.routes.progress_api import progress_api
+    from src.routes.tutor_api import tutor_api
     
     app.register_blueprint(views_bp)
     app.register_blueprint(problems_api)
     app.register_blueprint(sql_api)
     app.register_blueprint(session_api)
     app.register_blueprint(progress_api)
+    app.register_blueprint(tutor_api)
     
     # Health check route
     @app.route("/api/health")

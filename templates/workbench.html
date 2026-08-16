@@ -1,10 +1,144 @@
 {% extends "base.html" %}
+
 {% block title %}Practice Workbench — SQL Learner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workbench.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tutor.css') }}">
+{% endblock %}
+
 {% block content %}
-<div class="workbench-container" id="workbench-container" style="padding: 16px 20px; display: flex; gap: 16px; height: calc(100vh - var(--header-height));">
-    <div id="workbench-loading" style="margin: auto; text-align: center; color: var(--text-muted);">
-        <i class="fa-solid fa-circle-notch fa-spin fa-2x"></i>
-        <div style="margin-top: 12px;">Loading Practice Workbench...</div>
-    </div>
+<div class="workbench-layout" id="workbench-main">
+    <!-- LEFT PANE: Problem Description & Schema Explorer -->
+    <aside class="wb-pane" id="pane-problem">
+        <div class="pane-header">
+            <div class="pane-title"><i class="fa-solid fa-book-open text-cyan"></i> Problem Catalog</div>
+            <select id="problem-selector-dropdown" style="background:var(--bg-app); color:var(--text-main); border:1px solid var(--border-subtle); padding:4px 8px; border-radius:4px; font-size:12px; max-width:180px;"></select>
+        </div>
+        <div class="pane-body">
+            <div class="problem-meta">
+                <span class="badge" id="wb-difficulty-badge">Easy</span>
+                <span class="badge badge-info" id="wb-topic-badge">Fundamentals</span>
+            </div>
+            
+            <h2 class="problem-title-text" id="wb-problem-title">Loading...</h2>
+            
+            <div class="learning-objective-box">
+                <div style="font-weight:700; margin-bottom:2px; font-size:11px; text-transform:uppercase; color:var(--accent-primary);">Learning Objective</div>
+                <span id="wb-learning-objective">Understand query structure.</span>
+            </div>
+
+            <div class="problem-desc-content" id="wb-problem-description">
+                Loading problem details...
+            </div>
+
+            <!-- Collapsible Schema Explorer -->
+            <div class="schema-explorer-card">
+                <div class="schema-header">
+                    <span><i class="fa-solid fa-database"></i> Dataset Schema Explorer</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div id="wb-schema-tables-container">
+                    <!-- Dynamic Tables Populated Here -->
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CENTER PANE: SQL Editor & Tabbed Results Output -->
+    <section class="center-ide-pane" id="pane-editor-results">
+        <!-- SQL Code Editor -->
+        <div class="editor-wrapper">
+            <div class="editor-toolbar">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <span style="font-weight:700; font-size:12px; color:var(--text-muted);"><i class="fa-solid fa-terminal"></i> SQL Editor</span>
+                    <span style="font-size:11px; color:var(--text-dim);">DuckDB Sandbox</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-secondary btn-sm" onclick="resetEditor()" title="Clear Editor">
+                        <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                    <button class="btn btn-outline btn-sm" id="btn-run-sql" onclick="runSQL()" title="Run query (Ctrl+Enter)">
+                        <i class="fa-solid fa-play"></i> Run
+                    </button>
+                    <button class="btn btn-primary btn-sm" id="btn-submit-sql" onclick="submitSQL()" title="Submit solution (Ctrl+Shift+Enter)">
+                        <i class="fa-solid fa-check-double"></i> Submit
+                    </button>
+                </div>
+            </div>
+            <div class="editor-textarea-container">
+                <textarea class="sql-editor-textarea" id="sql-editor-input" spellcheck="false" placeholder="-- Type your SQL query here&#10;-- Press Ctrl+Enter to Run, Ctrl+Shift+Enter to Submit"></textarea>
+            </div>
+        </div>
+
+        <!-- Results & Diff Panel -->
+        <div class="results-wrapper">
+            <div class="results-tabs-bar">
+                <button class="result-tab-btn active" data-tab="output" onclick="switchResultsTab('output')">
+                    <i class="fa-solid fa-table-list"></i> Query Results
+                </button>
+                <button class="result-tab-btn" data-tab="diff" onclick="switchResultsTab('diff')">
+                    <i class="fa-solid fa-code-compare"></i> Test Verification Diff
+                </button>
+            </div>
+            <div class="results-content-area">
+                <div id="results-output-panel">
+                    <div style="color:var(--text-dim); text-align:center; padding:30px 0;">
+                        <i class="fa-solid fa-code fa-2x" style="margin-bottom:8px;"></i>
+                        <div>Write SQL above and click <strong>Run</strong> or press <code>Ctrl+Enter</code>.</div>
+                    </div>
+                </div>
+                <div id="results-diff-panel" style="display:none;">
+                    <div style="color:var(--text-dim); text-align:center; padding:30px 0;">
+                        <i class="fa-solid fa-vial-circle-check fa-2x" style="margin-bottom:8px;"></i>
+                        <div>Click <strong>Submit</strong> to evaluate against canonical baselines and test cases.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RIGHT PANE: Socratic AI Tutor & Memory Context -->
+    <aside class="wb-pane tutor-pane" id="pane-tutor">
+        <div class="pane-header">
+            <div class="pane-title"><i class="fa-solid fa-brain text-gold"></i> Socratic AI Mentor</div>
+            <div class="hint-level-tracker">
+                <span id="hint-level-text">Tier 1 of 3</span>
+                <div class="hint-dots">
+                    <div class="hint-dot active"></div>
+                    <div class="hint-dot"></div>
+                    <div class="hint-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Timeline -->
+        <div class="tutor-chat-timeline" id="tutor-timeline">
+            <div class="tutor-msg-bubble tutor-msg-ai">
+                <div class="msg-header"><i class="fa-solid fa-brain"></i> Socratic Mentor</div>
+                <div class="msg-body">
+                    Namaste! Main aapka persistent SQL teacher hoon. Direct answer dene ke bajaye main aapko relational execution order aur logic reasoning se guide karunga.<br><br>
+                    Query likhiye, run kijiye, aur agar doubt ho toh <strong>Request Socratic Hint</strong> click karein!
+                </div>
+            </div>
+        </div>
+
+        <!-- Tutor Action Bar -->
+        <div class="tutor-action-bar">
+            <div class="tutor-btn-grid">
+                <button class="btn btn-outline btn-sm" onclick="requestProgressiveHint()">
+                    <i class="fa-solid fa-lightbulb"></i> Next Hint
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="askAIToReviewQuery()">
+                    <i class="fa-solid fa-clipboard-check"></i> Review Query
+                </button>
+            </div>
+        </div>
+    </aside>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/workbench.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tutor.js') }}"></script>
 {% endblock %}

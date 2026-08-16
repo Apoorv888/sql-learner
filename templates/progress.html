@@ -1,10 +1,34 @@
 {% extends "base.html" %}
-{% block title %}Topic Mastery & Diagnostics — SQL Learner{% endblock %}
+
+{% block title %}Topic Mastery & Diagnostic Analytics — SQL Learner{% endblock %}
+
 {% block content %}
 <div style="padding: 28px 32px; max-width: 1400px; margin: 0 auto; width: 100%;">
-    <h1 style="font-size: 22px; font-weight: 800; margin-bottom: 20px;">Topic Mastery & Mistake Analytics</h1>
-    <div id="progress-content" class="card">
-        <div style="color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Loading analytics data...</div>
+    <div style="margin-bottom: 24px;">
+        <h1 style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">Topic Mastery & Persistent Memory</h1>
+        <p style="color: var(--text-muted); font-size: 14px;">
+            Continuous tracking of your understanding across all 8 SQL levels, spaced repetition schedules, and recurring cognitive traps.
+        </p>
+    </div>
+
+    <!-- Grid of 8 Curriculum Levels -->
+    <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 14px; display:flex; align-items:center; gap:8px;">
+        <i class="fa-solid fa-layer-group text-cyan"></i> Curriculum Mastery Breakdown
+    </h2>
+    <div id="topic-mastery-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 32px;">
+        <div style="color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Loading mastery metrics...</div>
+    </div>
+
+    <!-- Active Recurring Traps & Diagnostics -->
+    <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 14px; display:flex; align-items:center; gap:8px;">
+        <i class="fa-solid fa-triangle-exclamation text-error"></i> Active Recurring Traps & Diagnostics
+    </h2>
+    <div id="mistakes-diagnostic-list" class="card" style="padding: 20px;">
+        <div style="color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Loading mistake logs...</div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/progress.js') }}"></script>
 {% endblock %}

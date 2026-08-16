@@ -1,0 +1,115 @@
+/* ==========================================================================
+   SQL LEARNER — AI SOCRATIC TUTOR PANEL STYLES
+   ========================================================================== */
+
+.tutor-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.tutor-chat-timeline {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tutor-msg-bubble {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.5;
+  animation: fadeIn 0.2s ease-in;
+}
+
+.tutor-msg-ai {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-indigo);
+  color: var(--text-main);
+  align-self: flex-start;
+  width: 100%;
+}
+
+.tutor-msg-ai .msg-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--accent-cyan);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tutor-msg-user {
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid var(--border-focus);
+  color: #fff;
+  align-self: flex-end;
+  max-width: 90%;
+}
+
+.socratic-card {
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-top: 8px;
+  font-style: italic;
+  color: #e0e7ff;
+  font-size: 12.5px;
+}
+
+.tutor-action-bar {
+  padding: 12px;
+  background: var(--bg-surface-elevated);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tutor-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.hint-level-tracker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: var(--bg-app);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+.hint-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.hint-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-default);
+}
+
+.hint-dot.active {
+  background: var(--accent-primary);
+  box-shadow: 0 0 6px var(--accent-primary);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

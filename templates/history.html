@@ -1,10 +1,22 @@
 {% extends "base.html" %}
+
 {% block title %}Session History & Summaries — SQL Learner{% endblock %}
+
 {% block content %}
-<div style="padding: 28px 32px; max-width: 1400px; margin: 0 auto; width: 100%;">
-    <h1 style="font-size: 22px; font-weight: 800; margin-bottom: 20px;">Session History & Logs</h1>
-    <div id="history-content" class="card">
+<div style="padding: 28px 32px; max-width: 1200px; margin: 0 auto; width: 100%;">
+    <div style="margin-bottom: 24px;">
+        <h1 style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">Learning Session Timeline</h1>
+        <p style="color: var(--text-muted); font-size: 14px;">
+            Structured end-of-session summaries, concepts learned, traps corrected, and progression history across all workouts.
+        </p>
+    </div>
+
+    <div id="session-history-timeline">
         <div style="color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Loading session history...</div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
 {% endblock %}
