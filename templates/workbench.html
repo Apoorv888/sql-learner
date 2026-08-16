@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Practice Workbench — SQL Learner{% endblock %}
+{% block content %}
+<div class="workbench-container" id="workbench-container" style="padding: 16px 20px; display: flex; gap: 16px; height: calc(100vh - var(--header-height));">
+    <div id="workbench-loading" style="margin: auto; text-align: center; color: var(--text-muted);">
+        <i class="fa-solid fa-circle-notch fa-spin fa-2x"></i>
+        <div style="margin-top: 12px;">Loading Practice Workbench...</div>
+    </div>
+</div>
+{% endblock %}

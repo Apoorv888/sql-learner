@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — SQL Learner{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="padding: 28px 32px; max-width: 1400px; margin: 0 auto; width: 100%;">
+    <!-- Welcome & Session Banner -->
+    <div class="welcome-banner card" style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95)); border: 1px solid var(--border-default); margin-bottom: 24px; padding: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                    <span class="badge badge-info" id="banner-level-tag">Level 1: Fundamentals</span>
+                    <span style="color: var(--text-muted); font-size: 13px;" id="banner-last-active">Welcome back!</span>
+                </div>
+                <h1 style="font-size: 24px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px;">Ready to Master SQL Through Socratic Reasoning?</h1>
+                <p style="color: var(--text-muted); font-size: 14px; max-width: 650px;" id="banner-status-desc">
+                    Your AI tutor is tracking your progress, common pitfalls, and conceptual mastery. Pick up from your unfinished problem or start a new concept workout.
+                </p>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn btn-primary btn-lg" id="btn-resume-banner" onclick="resumeActiveSession()">
+                    <i class="fa-solid fa-play"></i> Continue Learning
+                </button>
+                <a href="/workbench" class="btn btn-outline btn-lg">
+                    <i class="fa-solid fa-compass"></i> Explore All Problems
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Metric Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 28px;">
+        <div class="card stat-card">
+            <div style="color: var(--text-muted); font-size: 12px; font-weight: 600; text-transform: uppercase;">Problems Solved</div>
+            <div style="font-size: 28px; font-weight: 800; color: #fff; margin-top: 4px;" id="dash-stat-solved">0 / 20</div>
+            <div style="font-size: 12px; color: var(--status-success); margin-top: 4px;"><i class="fa-solid fa-circle-check"></i> <span id="dash-stat-accuracy">0%</span> Accuracy</div>
+        </div>
+
+        <div class="card stat-card">
+            <div style="color: var(--text-muted); font-size: 12px; font-weight: 600; text-transform: uppercase;">Active Streak</div>
+            <div style="font-size: 28px; font-weight: 800; color: var(--text-flame); margin-top: 4px;" id="dash-stat-streak">0 Days</div>
+            <div style="font-size: 12px; color: var(--text-dim); margin-top: 4px;"><i class="fa-solid fa-fire"></i> Keep the fire burning</div>
+        </div>
+
+        <div class="card stat-card">
+            <div style="color: var(--text-muted); font-size: 12px; font-weight: 600; text-transform: uppercase;">Learning XP</div>
+            <div style="font-size: 28px; font-weight: 800; color: var(--text-gold); margin-top: 4px;" id="dash-stat-score">0 XP</div>
+            <div style="font-size: 12px; color: var(--accent-cyan); margin-top: 4px;"><i class="fa-solid fa-ranking-star"></i> Socratic Learner</div>
+        </div>
+
+        <div class="card stat-card">
+            <div style="color: var(--text-muted); font-size: 12px; font-weight: 600; text-transform: uppercase;">Active Mistakes Tracked</div>
+            <div style="font-size: 28px; font-weight: 800; color: var(--status-warning); margin-top: 4px;" id="dash-stat-mistakes">0</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;"><i class="fa-solid fa-shield-halved"></i> Diagnostics ready</div>
+        </div>
+    </div>
+
+    <!-- Main Grid: Recommended Queue & Curriculum Levels -->
+    <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px;">
+        <!-- Left: Recommended Practice & Active Problems -->
+        <div>
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-header">
+                    <div class="card-title"><i class="fa-solid fa-bullseye text-flame"></i> Recommended Workout for Today</div>
+                    <span class="badge badge-info" style="font-size: 11px;">Spaced Repetition</span>
+                </div>
+                <div id="recommended-problems-list" style="display: flex; flex-direction: column; gap: 10px;">
+                    <div style="padding: 16px; text-align: center; color: var(--text-muted);">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Loading tailored recommendations...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Mistakes to Fix -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fa-solid fa-triangle-exclamation text-error"></i> Target Weaknesses & Recurring Traps</div>
+                    <a href="/progress" class="btn btn-outline btn-sm">View Mistake Analysis</a>
+                </div>
+                <div id="active-mistakes-list" style="display: flex; flex-direction: column; gap: 8px;">
+                    <div style="padding: 16px; text-align: center; color: var(--text-muted);">
+                        No recurring errors logged yet. Solve questions to calibrate diagnostics.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: 8-Level Learning Curriculum Progress -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fa-solid fa-graduation-cap text-gold"></i> SQL Roadmap Levels</div>
+                    <span style="font-size: 12px; color: var(--text-dim);" id="curriculum-completion-tag">0 / 8 Complete</span>
+                </div>
+                <div id="curriculum-topics-list" style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="padding: 16px; text-align: center; color: var(--text-muted);">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Loading curriculum...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

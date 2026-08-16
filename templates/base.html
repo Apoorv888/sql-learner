@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SQL Learner — Persistent Personal SQL Tutor{% endblock %}</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for clean IDE icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Main Style Tokens -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="theme-dark">
+    <!-- Main Navigation Header -->
+    <header class="app-header" id="app-header">
+        <div class="header-left">
+            <a href="/" class="brand-logo" id="nav-brand">
+                <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
+                <div class="brand-text">
+                    <span class="brand-title">SQL Learner</span>
+                    <span class="brand-badge">Socratic AI Tutor</span>
+                </div>
+            </a>
+            <nav class="main-nav">
+                <a href="/" class="nav-item {% if request.path == '/' %}active{% endif %}" id="nav-dashboard">
+                    <i class="fa-solid fa-table-columns"></i> Dashboard
+                </a>
+                <a href="/workbench" class="nav-item {% if '/workbench' in request.path %}active{% endif %}" id="nav-workbench">
+                    <i class="fa-solid fa-code"></i> Practice Workbench
+                </a>
+                <a href="/progress" class="nav-item {% if request.path == '/progress' %}active{% endif %}" id="nav-progress">
+                    <i class="fa-solid fa-chart-line"></i> Topic Mastery
+                </a>
+                <a href="/history" class="nav-item {% if request.path == '/history' %}active{% endif %}" id="nav-history">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Session Logs
+                </a>
+                <a href="/interview" class="nav-item {% if request.path == '/interview' %}active{% endif %}" id="nav-interview">
+                    <i class="fa-solid fa-bolt"></i> Mock Interview
+                </a>
+            </nav>
+        </div>
+        <div class="header-right">
+            <div class="learner-quick-stat" id="header-streak-badge" title="Consecutive learning streak">
+                <i class="fa-solid fa-fire text-flame"></i>
+                <span id="header-streak-count">0</span> Days
+            </div>
+            <div class="learner-quick-stat" id="header-score-badge" title="Cumulative Learning XP">
+                <i class="fa-solid fa-star text-gold"></i>
+                <span id="header-score-count">0</span> XP
+            </div>
+            <button class="btn btn-outline btn-sm" id="btn-resume-header" onclick="resumeActiveSession()" title="Resume your exact last learning session">
+                <i class="fa-solid fa-play"></i> Resume
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="app-main" id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Global Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Core Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,402 @@
+[
+  {
+    "id": "prob_001_high_earners",
+    "title": "High Earning Engineers",
+    "slug": "high-earning-engineers",
+    "topic_id": "level_1_fundamentals",
+    "subtopic_id": "where_filter",
+    "difficulty": "Easy",
+    "dataset_id": "company_hr",
+    "description": "Find the `first_name`, `last_name`, and `salary` of all employees in the Engineering department (where `department_id = 1`) who earn a salary strictly greater than `90000.00`.\n\nOrder the results by `salary` in descending order so the highest earner appears first.",
+    "learning_objective": "Master basic column projection with SELECT, boolean filtering in WHERE, and explicit DESC sorting.",
+    "expected_sql": "SELECT first_name, last_name, salary FROM employees WHERE department_id = 1 AND salary > 90000.00 ORDER BY salary DESC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Target the `employees` table and filter for both `department_id = 1` and `salary > 90000` using the `AND` operator.",
+      "Remember to sort by `salary DESC` to place the highest earning engineers at the top.",
+      "Syntax structure: `SELECT first_name, last_name, salary FROM employees WHERE ... ORDER BY ... DESC;`"
+    ],
+    "solution_explanation": "SQL evaluates `FROM employees` first, then filters rows with `WHERE department_id = 1 AND salary > 90000`, projects the 3 columns in `SELECT`, and finally sorts them with `ORDER BY salary DESC`."
+  },
+  {
+    "id": "prob_002_distinct_locations",
+    "title": "Unique Office Locations",
+    "slug": "unique-office-locations",
+    "topic_id": "level_1_fundamentals",
+    "subtopic_id": "distinct",
+    "difficulty": "Easy",
+    "dataset_id": "company_hr",
+    "description": "Retrieve a list of all unique `location` values where the company has established departments.\n\nSort the office locations alphabetically in ascending order.",
+    "learning_objective": "Understand deduplication with DISTINCT and default ascending sorting.",
+    "expected_sql": "SELECT DISTINCT location FROM departments ORDER BY location ASC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Multiple departments might be located in the same city (e.g. New York). Use `DISTINCT` to eliminate duplicates.",
+      "Apply `ORDER BY location ASC` or simply `ORDER BY location`.",
+      "Syntax: `SELECT DISTINCT location FROM departments ORDER BY location;`"
+    ],
+    "solution_explanation": "`DISTINCT` operates on the projected row set after `FROM` and `WHERE` evaluation, collapsing duplicate tuples into unique representations."
+  },
+  {
+    "id": "prob_003_top_products_limit",
+    "title": "Top 3 Most Expensive Products",
+    "slug": "top-3-expensive-products",
+    "topic_id": "level_1_fundamentals",
+    "subtopic_id": "limit_offset",
+    "difficulty": "Easy",
+    "dataset_id": "ecommerce",
+    "description": "Find the `product_name` and `price` of the top 3 most expensive products in the e-commerce store catalog.\n\nOrder results from highest to lowest price.",
+    "learning_objective": "Combine ORDER BY DESC with LIMIT to extract top-N ranked records.",
+    "expected_sql": "SELECT product_name, price FROM products ORDER BY price DESC LIMIT 3;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Sort the `products` table by `price DESC`.",
+      "Use `LIMIT 3` at the end of the query to restrict the output to the top 3 records.",
+      "Structure: `SELECT product_name, price FROM products ORDER BY price DESC LIMIT 3;`"
+    ],
+    "solution_explanation": "`LIMIT` is evaluated as the final stage of query processing, truncating the result set after sorting."
+  },
+  {
+    "id": "prob_004_null_department_check",
+    "title": "Unassigned Employees",
+    "slug": "unassigned-employees",
+    "topic_id": "level_1_fundamentals",
+    "subtopic_id": "null_handling",
+    "difficulty": "Easy",
+    "dataset_id": "company_hr",
+    "description": "Find the `first_name`, `last_name`, and `email` of all employees who are not currently assigned to any department (where `department_id` is NULL).",
+    "learning_objective": "Understand Three-Valued Logic in SQL and why '= NULL' fails compared to 'IS NULL'.",
+    "expected_sql": "SELECT first_name, last_name, email FROM employees WHERE department_id IS NULL;",
+    "order_matters": false,
+    "column_order_matters": true,
+    "hints_json": [
+      "In SQL, comparing anything with `= NULL` yields `UNKNOWN`, not `TRUE`.",
+      "Use the special operator `IS NULL` instead of `= NULL`.",
+      "Structure: `SELECT first_name, last_name, email FROM employees WHERE department_id IS NULL;`"
+    ],
+    "solution_explanation": "SQL uses three-valued logic (`TRUE`, `FALSE`, `UNKNOWN`). `NULL` represents the absence of a value, so `department_id IS NULL` is the only valid way to check for nullity."
+  },
+  {
+    "id": "prob_005_hired_in_range",
+    "title": "2021 Hire Cohort",
+    "slug": "2021-hire-cohort",
+    "topic_id": "level_1_fundamentals",
+    "subtopic_id": "between_operator",
+    "difficulty": "Easy",
+    "dataset_id": "company_hr",
+    "description": "Select the `first_name`, `last_name`, and `hire_date` for all employees who were hired between January 1, 2021 and December 31, 2021 (inclusive).\n\nOrder the results chronologically by `hire_date` ascending.",
+    "learning_objective": "Use BETWEEN for inclusive range filtering on DATE types.",
+    "expected_sql": "SELECT first_name, last_name, hire_date FROM employees WHERE hire_date BETWEEN '2021-01-01' AND '2021-12-31' ORDER BY hire_date ASC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "The `BETWEEN` operator is inclusive of both boundary values.",
+      "Filter `hire_date BETWEEN '2021-01-01' AND '2021-12-31'`.",
+      "Add `ORDER BY hire_date ASC`."
+    ],
+    "solution_explanation": "`BETWEEN x AND y` translates to `hire_date >= '2021-01-01' AND hire_date <= '2021-12-31'`."
+  },
+  {
+    "id": "prob_006_dept_headcount",
+    "title": "Department Headcount",
+    "slug": "department-headcount",
+    "topic_id": "level_2_aggregation",
+    "subtopic_id": "group_by_count",
+    "difficulty": "Easy",
+    "dataset_id": "company_hr",
+    "description": "Calculate the total number of employees in each department. Return `department_id` and the total employee count as `employee_count`.\n\nExclude employees with a NULL `department_id`.\n\nOrder the results by `employee_count` descending.",
+    "learning_objective": "Master COUNT(*) aggregation with GROUP BY and column aliasing.",
+    "expected_sql": "SELECT department_id, COUNT(*) AS employee_count FROM employees WHERE department_id IS NOT NULL GROUP BY department_id ORDER BY employee_count DESC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Group rows by `department_id` using `GROUP BY department_id`.",
+      "Count employees in each group using `COUNT(*)` and alias it as `employee_count`.",
+      "Filter out NULL department_ids in the `WHERE` clause before grouping."
+    ],
+    "solution_explanation": "`WHERE department_id IS NOT NULL` discards unassigned employees first, then `GROUP BY` partitions the remaining rows into buckets by `department_id`, and `COUNT(*)` counts rows per bucket."
+  },
+  {
+    "id": "prob_007_avg_salary_having",
+    "title": "High Average Salary Departments",
+    "slug": "high-average-salary-departments",
+    "topic_id": "level_2_aggregation",
+    "subtopic_id": "having_clause",
+    "difficulty": "Medium",
+    "dataset_id": "company_hr",
+    "description": "Find all `department_id` values where the average employee salary is strictly greater than `80000.00`.\n\nReturn `department_id` and the rounded average salary as `avg_salary` (using `ROUND(AVG(salary), 2)`).\n\nExclude unassigned employees (`department_id IS NOT NULL`).",
+    "learning_objective": "Understand why aggregate filters belong in HAVING instead of WHERE.",
+    "expected_sql": "SELECT department_id, ROUND(AVG(salary), 2) AS avg_salary FROM employees WHERE department_id IS NOT NULL GROUP BY department_id HAVING AVG(salary) > 80000.00;",
+    "order_matters": false,
+    "column_order_matters": true,
+    "hints_json": [
+      "Think about execution order: `WHERE` filters individual rows BEFORE groups are formed.",
+      "To filter grouped results based on `AVG(salary)`, you MUST use the `HAVING` clause.",
+      "Structure: `SELECT department_id, ROUND(AVG(salary), 2) AS avg_salary FROM employees WHERE department_id IS NOT NULL GROUP BY department_id HAVING AVG(salary) > 80000.00;`"
+    ],
+    "solution_explanation": "Aggregate expressions like `AVG()` are computed only after rows are clustered into groups. Therefore, aggregate threshold filters must be placed in `HAVING`."
+  },
+  {
+    "id": "prob_008_order_spending_summary",
+    "title": "Customer Spending Totals",
+    "slug": "customer-spending-totals",
+    "topic_id": "level_2_aggregation",
+    "subtopic_id": "sum_min_max",
+    "difficulty": "Easy",
+    "dataset_id": "ecommerce",
+    "description": "For each customer who has placed orders, calculate:\n- `customer_id`\n- Total amount spent as `total_spent` (sum of `total_amount`)\n- Number of orders as `order_count`\n\nOnly include orders with `status = 'Completed'`.\n\nOrder by `total_spent` descending.",
+    "learning_objective": "Combine multiple aggregate functions (SUM, COUNT) with a WHERE filter on categorical status.",
+    "expected_sql": "SELECT customer_id, SUM(total_amount) AS total_spent, COUNT(*) AS order_count FROM orders WHERE status = 'Completed' GROUP BY customer_id ORDER BY total_spent DESC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Filter `status = 'Completed'` in the `WHERE` clause.",
+      "Group by `customer_id` and compute both `SUM(total_amount)` and `COUNT(*)`.",
+      "Order by `total_spent DESC`."
+    ],
+    "solution_explanation": "`WHERE status = 'Completed'` filters out pending/cancelled orders. Then `GROUP BY customer_id` enables aggregating the total spent and order frequency."
+  },
+  {
+    "id": "prob_009_category_price_spread",
+    "title": "Category Price Spread",
+    "slug": "category-price-spread",
+    "topic_id": "level_2_aggregation",
+    "subtopic_id": "min_max_spread",
+    "difficulty": "Medium",
+    "dataset_id": "ecommerce",
+    "description": "For each product `category_id`, find the minimum price as `min_price`, maximum price as `max_price`, and the difference (`MAX(price) - MIN(price)`) as `price_spread`.\n\nOnly include categories that have at least 2 distinct products.\n\nOrder by `price_spread` descending.",
+    "learning_objective": "Compute mathematical expressions over aggregates and apply COUNT filtering in HAVING.",
+    "expected_sql": "SELECT category_id, MIN(price) AS min_price, MAX(price) AS max_price, MAX(price) - MIN(price) AS price_spread FROM products GROUP BY category_id HAVING COUNT(*) >= 2 ORDER BY price_spread DESC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Calculate `MIN(price)`, `MAX(price)`, and `MAX(price) - MIN(price)`.",
+      "Use `HAVING COUNT(*) >= 2` to filter categories with at least 2 items.",
+      "Sort by `price_spread DESC`."
+    ],
+    "solution_explanation": "Aggregate functions can be combined in arithmetic expressions directly in the `SELECT` list while `HAVING COUNT(*) >= 2` filters out single-item categories."
+  },
+  {
+    "id": "prob_010_branch_deposit_volume",
+    "title": "Large Branch Deposit Volume",
+    "slug": "large-branch-deposit-volume",
+    "topic_id": "level_2_aggregation",
+    "subtopic_id": "multi_table_agg",
+    "difficulty": "Medium",
+    "dataset_id": "banking_ledger",
+    "description": "Find the total volume of all deposits per branch. Return `branch_id` and `total_deposits` (sum of transaction amounts).\n\nOnly consider transactions where `transaction_type = 'Deposit'`.\n\nOnly return branches whose total deposit volume exceeds `50000.00`.\n\nOrder by `total_deposits` descending.",
+    "learning_objective": "Perform multi-table join aggregation with WHERE and HAVING conditions.",
+    "expected_sql": "SELECT a.branch_id, SUM(t.amount) AS total_deposits FROM accounts a JOIN transactions t ON a.account_id = t.account_id WHERE t.transaction_type = 'Deposit' GROUP BY a.branch_id HAVING SUM(t.amount) > 50000.00 ORDER BY total_deposits DESC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Join `accounts a` and `transactions t` on `a.account_id = t.account_id`.",
+      "Filter `WHERE t.transaction_type = 'Deposit'`.",
+      "Group by `a.branch_id` and apply `HAVING SUM(t.amount) > 50000.00`."
+    ],
+    "solution_explanation": "The relational join associates transactions with account branch IDs. The `WHERE` clause filters for deposit operations, and `HAVING` filters the aggregated branch totals."
+  },
+  {
+    "id": "prob_011_salary_tier_case",
+    "title": "Employee Salary Tiering",
+    "slug": "employee-salary-tiering",
+    "topic_id": "level_3_transformations",
+    "subtopic_id": "case_when",
+    "difficulty": "Easy",
+    "dataset_id": "company_hr",
+    "description": "Categorize every employee into a compensation band based on their salary:\n- Salary >= 100000.00: `'Senior Band'`\n- Salary between 70000.00 and 99999.99: `'Mid Band'`\n- Salary < 70000.00: `'Junior Band'`\n\nReturn `first_name`, `last_name`, `salary`, and the categorized label as `salary_tier`.\n\nOrder by `salary` descending.",
+    "learning_objective": "Write clean conditional logic using CASE WHEN expressions.",
+    "expected_sql": "SELECT first_name, last_name, salary, CASE WHEN salary >= 100000.00 THEN 'Senior Band' WHEN salary >= 70000.00 THEN 'Mid Band' ELSE 'Junior Band' END AS salary_tier FROM employees ORDER BY salary DESC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Use `CASE WHEN salary >= 100000.00 THEN 'Senior Band' WHEN salary >= 70000.00 THEN 'Mid Band' ELSE 'Junior Band' END`.",
+      "Alias the result as `salary_tier`.",
+      "Order by `salary DESC`."
+    ],
+    "solution_explanation": "SQL `CASE` statements evaluate sequentially from top to bottom and return the first matching condition."
+  },
+  {
+    "id": "prob_012_coalesce_department",
+    "title": "Safe Department Display with COALESCE",
+    "slug": "safe-department-display-coalesce",
+    "topic_id": "level_3_transformations",
+    "subtopic_id": "coalesce",
+    "difficulty": "Easy",
+    "dataset_id": "company_hr",
+    "description": "Display each employee's `first_name`, `last_name`, and department name as `dept_name`.\n\nIf an employee does not have an assigned department (`department_name` is NULL), display `'Unassigned'` instead.\n\nOrder by `last_name` ascending.",
+    "learning_objective": "Master LEFT JOIN in conjunction with COALESCE for graceful NULL fallback rendering.",
+    "expected_sql": "SELECT e.first_name, e.last_name, COALESCE(d.department_name, 'Unassigned') AS dept_name FROM employees e LEFT JOIN departments d ON e.department_id = d.department_id ORDER BY e.last_name ASC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Use `LEFT JOIN departments d ON e.department_id = d.department_id` so employees without a department are retained.",
+      "Use `COALESCE(d.department_name, 'Unassigned') AS dept_name` to replace NULL with 'Unassigned'.",
+      "Order by `e.last_name ASC`."
+    ],
+    "solution_explanation": "`LEFT JOIN` preserves all rows from `employees`. `COALESCE` returns the first non-null argument in its parameter list."
+  },
+  {
+    "id": "prob_013_dept_employee_names",
+    "title": "Department Employees with Location",
+    "slug": "department-employees-with-location",
+    "topic_id": "level_4_joins",
+    "subtopic_id": "inner_join",
+    "difficulty": "Easy",
+    "dataset_id": "company_hr",
+    "description": "List each employee with their assigned department details. Return:\n- `first_name`\n- `last_name`\n- `department_name`\n- `location`\n\nOnly include employees who are currently assigned to a department.\n\nOrder results by `department_name` ASC, then by `last_name` ASC.",
+    "learning_objective": "Perform standard INNER JOIN between two related tables on a foreign key.",
+    "expected_sql": "SELECT e.first_name, e.last_name, d.department_name, d.location FROM employees e INNER JOIN departments d ON e.department_id = d.department_id ORDER BY d.department_name ASC, e.last_name ASC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Use `INNER JOIN departments d ON e.department_id = d.department_id`.",
+      "Select `e.first_name, e.last_name, d.department_name, d.location`.",
+      "Order by `d.department_name ASC, e.last_name ASC`."
+    ],
+    "solution_explanation": "`INNER JOIN` only keeps pairs of rows where the join predicate `e.department_id = d.department_id` evaluates to TRUE."
+  },
+  {
+    "id": "prob_014_manager_hierarchy",
+    "title": "Employee Manager Lookup (Self JOIN)",
+    "slug": "employee-manager-lookup-self-join",
+    "topic_id": "level_4_joins",
+    "subtopic_id": "self_join",
+    "difficulty": "Medium",
+    "dataset_id": "company_hr",
+    "description": "Find each employee and the full name of their direct manager. Return:\n- `employee_name` (concatenation: `e.first_name || ' ' || e.last_name`)\n- `manager_name` (concatenation: `m.first_name || ' ' || m.last_name`)\n\nOnly return employees who have an assigned manager (`manager_id` is NOT NULL).\n\nOrder by `employee_name` ascending.",
+    "learning_objective": "Master Self-Joins by joining a table to an aliased instance of itself on a parent-child relationship.",
+    "expected_sql": "SELECT e.first_name || ' ' || e.last_name AS employee_name, m.first_name || ' ' || m.last_name AS manager_name FROM employees e INNER JOIN employees m ON e.manager_id = m.employee_id ORDER BY employee_name ASC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Join the `employees` table to itself using two different aliases: `employees e` (employee) and `employees m` (manager).",
+      "Join condition is `e.manager_id = m.employee_id`.",
+      "Concatenate names with `|| ' ' ||` and sort by `employee_name ASC`."
+    ],
+    "solution_explanation": "A self-join treats the same physical table as two distinct logical entities in memory to resolve hierarchical parent-child references."
+  },
+  {
+    "id": "prob_015_customer_never_ordered",
+    "title": "Inactive Customers (LEFT JOIN Anti-Pattern)",
+    "slug": "inactive-customers-left-join",
+    "topic_id": "level_4_joins",
+    "subtopic_id": "left_anti_join",
+    "difficulty": "Medium",
+    "dataset_id": "ecommerce",
+    "description": "Find all customers who have never placed an order in the store.\n\nReturn `customer_id`, `name`, and `city`.\n\nOrder by `customer_id` ascending.",
+    "learning_objective": "Implement an anti-join pattern using LEFT JOIN ... WHERE right_table.key IS NULL.",
+    "expected_sql": "SELECT c.customer_id, c.name, c.city FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL ORDER BY c.customer_id ASC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Perform a `LEFT JOIN orders o ON c.customer_id = o.customer_id`.",
+      "When a customer has 0 orders, `o.order_id` in the joined result will be `NULL`.",
+      "Filter `WHERE o.order_id IS NULL` to capture non-purchasing customers."
+    ],
+    "solution_explanation": "A `LEFT JOIN` followed by a `WHERE right_key IS NULL` condition acts as a relational set difference ($Customers \\setminus Orders$)."
+  },
+  {
+    "id": "prob_016_salary_above_dept_avg",
+    "title": "Salaries Above Department Average",
+    "slug": "salaries-above-department-average",
+    "topic_id": "level_5_subqueries",
+    "subtopic_id": "correlated_subquery",
+    "difficulty": "Medium",
+    "dataset_id": "company_hr",
+    "description": "Find all employees whose salary is strictly greater than the average salary of their own department.\n\nReturn `first_name`, `last_name`, `department_id`, and `salary`.\n\nOrder by `department_id` ASC, then `salary` DESC.",
+    "learning_objective": "Write correlated subqueries that reference outer query column values per row.",
+    "expected_sql": "SELECT e.first_name, e.last_name, e.department_id, e.salary FROM employees e WHERE e.department_id IS NOT NULL AND e.salary > (SELECT AVG(sub.salary) FROM employees sub WHERE sub.department_id = e.department_id) ORDER BY e.department_id ASC, e.salary DESC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "In the `WHERE` clause, write a subquery that computes `AVG(sub.salary)` for the current employee's department (`sub.department_id = e.department_id`).",
+      "Compare `e.salary > (SELECT AVG(...) ...)`.",
+      "Order by `e.department_id ASC, e.salary DESC`."
+    ],
+    "solution_explanation": "A correlated subquery executes dynamically for each candidate row from the outer table `e`, calculating that specific department's average baseline."
+  },
+  {
+    "id": "prob_017_customers_purchased_both",
+    "title": "Multi-Category Shoppers",
+    "slug": "multi-category-shoppers",
+    "topic_id": "level_5_subqueries",
+    "subtopic_id": "in_exists_subquery",
+    "difficulty": "Hard",
+    "dataset_id": "ecommerce",
+    "description": "Find the `customer_id` and `name` of all customers who have purchased at least one product in category 1 ('Electronics') AND at least one product in category 2 ('Footwear').\n\nOrder by `customer_id` ascending.",
+    "learning_objective": "Decompose complex multi-condition relational filtering using INTERSECT or subqueries with IN/EXISTS.",
+    "expected_sql": "SELECT c.customer_id, c.name FROM customers c WHERE c.customer_id IN (SELECT o.customer_id FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id WHERE p.category_id = 1) AND c.customer_id IN (SELECT o.customer_id FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id WHERE p.category_id = 2) ORDER BY c.customer_id ASC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Write two subqueries: one for customer IDs with category 1 items, and one for customer IDs with category 2 items.",
+      "Use `WHERE c.customer_id IN (...) AND c.customer_id IN (...)`.",
+      "Order by `c.customer_id ASC`."
+    ],
+    "solution_explanation": "Using dual `IN` subqueries cleanly checks for membership in both relational subsets without inducing Cartesian duplication."
+  },
+  {
+    "id": "prob_018_customer_spend_cte",
+    "title": "High Value Customers with CTE",
+    "slug": "high-value-customers-cte",
+    "topic_id": "level_6_cte",
+    "subtopic_id": "basic_cte",
+    "difficulty": "Medium",
+    "dataset_id": "ecommerce",
+    "description": "Using a Common Table Expression (`WITH` clause), calculate the total spending per customer across completed orders, and then filter for customers whose total spending exceeds `200.00`.\n\nReturn:\n- `customer_id`\n- `customer_name` (from `customers` table)\n- `total_spent`\n\nOrder by `total_spent` descending.",
+    "learning_objective": "Structure multi-step relational transformations cleanly using Common Table Expressions.",
+    "expected_sql": "WITH customer_totals AS (SELECT customer_id, SUM(total_amount) AS total_spent FROM orders WHERE status = 'Completed' GROUP BY customer_id) SELECT c.customer_id, c.name AS customer_name, ct.total_spent FROM customer_totals ct JOIN customers c ON ct.customer_id = c.customer_id WHERE ct.total_spent > 200.00 ORDER BY ct.total_spent DESC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Start with `WITH customer_totals AS (SELECT customer_id, SUM(total_amount) AS total_spent FROM orders WHERE status = 'Completed' GROUP BY customer_id)`.",
+      "In the outer query, join `customer_totals` with `customers`.",
+      "Filter `WHERE ct.total_spent > 200.00` and order by `ct.total_spent DESC`."
+    ],
+    "solution_explanation": "CTEs create named temporary result sets that improve readability, modularity, and query optimization compared to nested subqueries."
+  },
+  {
+    "id": "prob_019_chained_cte_metrics",
+    "title": "Chained CTE: Department Cost Ratio",
+    "slug": "chained-cte-department-cost-ratio",
+    "topic_id": "level_6_cte",
+    "subtopic_id": "chained_cte",
+    "difficulty": "Hard",
+    "dataset_id": "company_hr",
+    "description": "Write a query with chained CTEs to calculate what percentage of the company's total payroll each department consumes.\n\nReturn:\n- `department_name`\n- `dept_payroll` (sum of salaries in that department)\n- `payroll_percentage` (calculated as `ROUND((dept_payroll * 100.0) / total_payroll, 2)`)\n\nExclude unassigned employees.\n\nOrder by `payroll_percentage` descending.",
+    "learning_objective": "Chain multiple CTEs to compute scalar company aggregates and join them back to partitioned department totals.",
+    "expected_sql": "WITH total_comp AS (SELECT SUM(salary) AS total_payroll FROM employees WHERE department_id IS NOT NULL), dept_comp AS (SELECT e.department_id, d.department_name, SUM(e.salary) AS dept_payroll FROM employees e JOIN departments d ON e.department_id = d.department_id GROUP BY e.department_id, d.department_name) SELECT dc.department_name, dc.dept_payroll, ROUND((dc.dept_payroll * 100.0) / tc.total_payroll, 2) AS payroll_percentage FROM dept_comp dc CROSS JOIN total_comp tc ORDER BY payroll_percentage DESC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Define CTE 1 (`total_comp`) for overall company payroll sum.",
+      "Define CTE 2 (`dept_comp`) for department payroll and department name.",
+      "In the main query, `CROSS JOIN` the single-row `total_comp` with `dept_comp` and compute percentage."
+    ],
+    "solution_explanation": "Chained CTEs enable breaking down the calculation into a global aggregate and group aggregates before combining them with a `CROSS JOIN`."
+  },
+  {
+    "id": "prob_020_window_dense_rank_salary",
+    "title": "Department Salary Ranking with DENSE_RANK",
+    "slug": "department-salary-dense-rank",
+    "topic_id": "level_7_window_functions",
+    "subtopic_id": "dense_rank_over",
+    "difficulty": "Medium",
+    "dataset_id": "company_hr",
+    "description": "For every employee assigned to a department, calculate their salary rank within their department using the `DENSE_RANK()` window function.\n\nReturn:\n- `department_id`\n- `first_name`\n- `last_name`\n- `salary`\n- `salary_rank` (computed as `DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC)`)\n\nExclude employees with a NULL `department_id`.\n\nOrder the final output by `department_id` ASC, then by `salary_rank` ASC, then by `last_name` ASC.",
+    "learning_objective": "Master window function partitioning and ordering with DENSE_RANK().",
+    "expected_sql": "SELECT department_id, first_name, last_name, salary, DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS salary_rank FROM employees WHERE department_id IS NOT NULL ORDER BY department_id ASC, salary_rank ASC, last_name ASC;",
+    "order_matters": true,
+    "column_order_matters": true,
+    "hints_json": [
+      "Use `DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS salary_rank`.",
+      "Filter out NULL department_ids with `WHERE department_id IS NOT NULL`.",
+      "Order by `department_id ASC, salary_rank ASC, last_name ASC`."
+    ],
+    "solution_explanation": "Window functions perform calculations across sets of rows related to the current row without collapsing the rows into a single summary tuple."
+  }
+]
