@@ -16,7 +16,7 @@ class Config:
     FLASK_ENV = os.getenv("FLASK_ENV", "development")
     DEBUG = os.getenv("FLASK_DEBUG", "1") == "1"
     PORT = int(os.getenv("PORT", 5000))
-    HOST = os.getenv("HOST", "127.0.0.1")
+    HOST = os.getenv("HOST", "0.0.0.0")
     
     # Gemini AI configuration
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
