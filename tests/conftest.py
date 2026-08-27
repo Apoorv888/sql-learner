@@ -1,7 +1,7 @@
 import pytest
 import os
 from pathlib import Path
-from src.repositories.db import DatabaseManager
+from src.repositories.db import DatabaseManager, db_manager
 from src.repositories.schema_init import init_db
 from app import create_app
 
@@ -14,6 +14,14 @@ def test_db_path(tmp_path_factory):
 @pytest.fixture(scope="session")
 def test_db_manager(test_db_path):
     """Initializes and provides a test database manager."""
+    db_manager.db_path = test_db_path
+    if db_manager._conn:
+        try:
+            db_manager._conn.close()
+        except Exception:
+            pass
+        db_manager._conn = None
+
     mgr = DatabaseManager(test_db_path)
     init_db(mgr)
     return mgr

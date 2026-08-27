@@ -27,24 +27,26 @@ class RecommendationService:
         active_mistakes = self.learner_repo.get_active_mistakes(user_id)
         learner_state = self.learner_repo.get_learner_state(user_id)
         last_session = self.session_repo.get_last_session_summary(user_id)
+        solved_ids = set(self.learner_repo.get_solved_problem_ids(user_id))
 
         recommendations = []
         seen_problem_ids = set()
 
-        # 1. Unfinished problem from last session
+        # 1. Unfinished problem from last session (only if not already solved)
         if last_session and last_session.get("active_problem_id"):
             pid = last_session["active_problem_id"]
-            prob = self.problem_repo.get_problem_by_id(pid)
-            if prob and pid not in seen_problem_ids:
-                recommendations.append({
-                    "problem_id": pid,
-                    "title": prob["title"],
-                    "difficulty": prob["difficulty"],
-                    "topic_name": prob.get("topic_name", "SQL"),
-                    "reason": "Resume unfinished problem from your previous session",
-                    "priority": 1
-                })
-                seen_problem_ids.add(pid)
+            if pid not in solved_ids:
+                prob = self.problem_repo.get_problem_by_id(pid)
+                if prob and pid not in seen_problem_ids:
+                    recommendations.append({
+                        "problem_id": pid,
+                        "title": prob["title"],
+                        "difficulty": prob["difficulty"],
+                        "topic_name": prob.get("topic_name", "SQL"),
+                        "reason": "Resume unfinished problem from your previous session",
+                        "priority": 1
+                    })
+                    seen_problem_ids.add(pid)
 
         # 2. Spaced Repetition (SRS) Review Due
         now_str = datetime.now().isoformat()
@@ -95,7 +97,24 @@ class RecommendationService:
                 })
                 seen_problem_ids.add(target_p["id"])
 
-        # 5. Curriculum Progression Fallback
+        # 5. Curriculum Progression Fallback (prioritize unsolved problems)
+        if len(recommendations) < limit:
+            # First add unsolved problems in sequence
+            for p in all_problems:
+                if p["id"] not in seen_problem_ids and p["id"] not in solved_ids:
+                    recommendations.append({
+                        "problem_id": p["id"],
+                        "title": p["title"],
+                        "difficulty": p["difficulty"],
+                        "topic_name": p.get("topic_name", "SQL"),
+                        "reason": f"Next curriculum step ({p.get('topic_name', 'Fundamentals')})",
+                        "priority": 5
+                    })
+                    seen_problem_ids.add(p["id"])
+                    if len(recommendations) >= limit:
+                        break
+
+        # If still under limit (e.g. user solved all problems), include any remaining problems
         if len(recommendations) < limit:
             for p in all_problems:
                 if p["id"] not in seen_problem_ids:
@@ -104,8 +123,8 @@ class RecommendationService:
                         "title": p["title"],
                         "difficulty": p["difficulty"],
                         "topic_name": p.get("topic_name", "SQL"),
-                        "reason": f"Next curriculum step ({p.get('topic_name', 'Fundamentals')})",
-                        "priority": 5
+                        "reason": f"Revision practice ({p.get('topic_name', 'Fundamentals')})",
+                        "priority": 6
                     })
                     seen_problem_ids.add(p["id"])
                     if len(recommendations) >= limit:

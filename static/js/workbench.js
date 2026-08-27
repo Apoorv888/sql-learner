@@ -60,6 +60,28 @@ async function loadProblem(problemId) {
         renderProblemDetails(currentProblemData);
         renderSchemaExplorer(currentProblemData.schema_preview || {});
         
+        // Connect Next/Prev buttons in header
+        const prevBtn = document.getElementById('btn-prev-problem');
+        const nextBtn = document.getElementById('btn-header-next-problem');
+        if (prevBtn) {
+            if (currentProblemData.prev_problem) {
+                prevBtn.style.display = 'inline-block';
+                prevBtn.title = `Previous: ${currentProblemData.prev_problem.title}`;
+                prevBtn.onclick = () => { window.location.href = `/workbench/${currentProblemData.prev_problem.id}`; };
+            } else {
+                prevBtn.style.display = 'none';
+            }
+        }
+        if (nextBtn) {
+            if (currentProblemData.next_problem) {
+                nextBtn.style.display = 'inline-block';
+                nextBtn.title = `Next: ${currentProblemData.next_problem.title}`;
+                nextBtn.onclick = () => { window.location.href = `/workbench/${currentProblemData.next_problem.id}`; };
+            } else {
+                nextBtn.style.display = 'none';
+            }
+        }
+
         // Reset hint tracker
         currentHintLevel = 1;
         updateHintDots(1);
@@ -317,22 +339,37 @@ function renderSubmissionOutcome(data) {
 
     if (isPassed) {
         showToast('Solution Accepted! Excellent reasoning.', 'success');
+        const nextProb = data.next_problem || (currentProblemData && currentProblemData.next_problem);
+
         diffPanel.innerHTML = `
             <div class="status-callout passed">
                 <div><i class="fa-solid fa-circle-check"></i> Accepted — Deterministic Verification Passed</div>
                 <span>${evalData.actual_rows_count} Rows Matched</span>
             </div>
-            <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
                 ${evalData.diff_summary}
             </p>
-            <div style="display:flex; gap:10px;">
-                <button class="btn btn-primary btn-sm" onclick="askAIToReviewQuery()">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                ${nextProb ? `
+                    <a href="/workbench/${nextProb.id}" class="btn btn-primary btn-sm" id="btn-next-question" style="font-weight:700; background:linear-gradient(135deg, #10b981, #059669); border-color:#059669;">
+                        <i class="fa-solid fa-arrow-right"></i> Next Question: ${nextProb.title} ➔
+                    </a>
+                ` : `
+                    <a href="/" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-trophy"></i> All Problems Completed! View Dashboard
+                    </a>
+                `}
+                <button class="btn btn-outline btn-sm" onclick="askAIToReviewQuery()">
                     <i class="fa-solid fa-code-compare"></i> Review Execution Pipeline with AI
                 </button>
             </div>
         `;
-        // Also add congratulations in tutor chat
-        appendTutorMessage('ai', `🎉 **Shabash! Query Accepted!**<br>Aapne successfully problem solve kar liya. Relational execution pipeline samajhne ke liye *Review Query* par click karein.`);
+        // Also add congratulations in tutor chat with link to next problem
+        const nextActionTutor = nextProb 
+            ? `<br><br>👉 <strong>Agle question ke liye taiyar hain?</strong><br><a href="/workbench/${nextProb.id}" style="display:inline-block; margin-top:8px; padding:6px 14px; background:#10b981; color:#fff; border-radius:4px; text-decoration:none; font-weight:700; font-size:12px;"><i class="fa-solid fa-circle-arrow-right"></i> Next Question: ${nextProb.title}</a>`
+            : `<br><br>🏆 <strong>Badhaai ho!</strong> Aapne saare problems successfully solve kar liye!`;
+
+        appendTutorMessage('ai', `🎉 **Shabash! Query Accepted!**<br>Aapne successfully problem solve kar liya.${nextActionTutor}`);
     } else {
         showToast('Wrong Answer. Inspect diff below.', 'error');
         diffPanel.innerHTML = `

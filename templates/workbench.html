@@ -13,7 +13,15 @@
     <aside class="wb-pane" id="pane-problem">
         <div class="pane-header">
             <div class="pane-title"><i class="fa-solid fa-book-open text-cyan"></i> Problem Catalog</div>
-            <select id="problem-selector-dropdown" style="background:var(--bg-app); color:var(--text-main); border:1px solid var(--border-subtle); padding:4px 8px; border-radius:4px; font-size:12px; max-width:180px;"></select>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <button class="btn btn-outline btn-sm" id="btn-prev-problem" title="Previous Problem" style="padding:3px 8px; font-size:11px; display:none;">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <select id="problem-selector-dropdown" style="background:var(--bg-app); color:var(--text-main); border:1px solid var(--border-subtle); padding:4px 8px; border-radius:4px; font-size:12px; max-width:160px;"></select>
+                <button class="btn btn-outline btn-sm" id="btn-header-next-problem" title="Next Problem" style="padding:3px 8px; font-size:11px; display:none;">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
         </div>
         <div class="pane-body">
             <div class="problem-meta">

@@ -321,8 +321,8 @@ def init_db(manager: DatabaseManager = db_manager) -> None:
                     """, [f"prog_{t['id']}", t["id"]])
 
         # 4. Sync Problems from Catalog
-        from src.repositories.problem_repo import problem_repo
-        synced_count = problem_repo.sync_problems_from_catalog()
+        from src.repositories.problem_repo import ProblemRepository
+        synced_count = ProblemRepository(manager).sync_problems_from_catalog()
         if synced_count > 0:
             logger.info("Seeded %d problems into database.", synced_count)
 

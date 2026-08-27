@@ -47,6 +47,16 @@ class LearnerRepository:
                 "last_active_at": str(row[8]) if row[8] else None
             }
 
+    def get_solved_problem_ids(self, user_id: str = "default_user") -> List[str]:
+        """Retrieves all distinct problem IDs successfully solved by the user."""
+        with self.manager.get_connection(read_only=True) as conn:
+            rows = conn.execute("""
+                SELECT DISTINCT problem_id
+                FROM submissions
+                WHERE user_id = ? AND status = 'PASSED'
+            """, [user_id]).fetchall()
+            return [r[0] for r in rows if r[0]]
+
     def update_learner_state(
         self,
         user_id: str = "default_user",
@@ -59,15 +69,24 @@ class LearnerRepository:
         """Updates learner state after an activity."""
         with self.manager.get_connection() as conn:
             # Check last active date to update streak
-            state = self.get_learner_state(user_id)
-            current_streak = state["current_streak"]
-            last_active = state["last_active_at"]
+            row = conn.execute("""
+                SELECT current_streak, learning_score, last_active_at, current_level
+                FROM learner_state
+                WHERE user_id = ?
+            """, [user_id]).fetchone()
+
+            current_streak = row[0] if row else 0
+            learning_score = row[1] if row else 0
+            last_active = str(row[2]) if (row and row[2]) else None
+            current_level = row[3] if row else 1
             
             today = date.today()
             if last_active:
                 try:
                     last_date = datetime.fromisoformat(last_active[:10]).date()
-                    if last_date == today - timedelta(days=1):
+                    if last_date == today:
+                        current_streak = max(1, current_streak)
+                    elif last_date == today - timedelta(days=1):
                         current_streak += 1
                     elif last_date < today - timedelta(days=1):
                         current_streak = 1
@@ -76,27 +95,58 @@ class LearnerRepository:
             else:
                 current_streak = 1
 
-            total_solved = state["total_solved"] + (1 if increment_solved else 0)
-            total_subs = state["total_submissions"] + (1 if increment_submissions else 0)
-            new_score = state["learning_score"] + xp_gain
+            # Accurately compute unique solved problems and submissions from database
+            solved_count_row = conn.execute(
+                "SELECT COUNT(DISTINCT problem_id) FROM submissions WHERE user_id = ? AND status = 'PASSED'",
+                [user_id]
+            ).fetchone()
+            total_solved = solved_count_row[0] if solved_count_row else 0
+
+            subs_count_row = conn.execute(
+                "SELECT COUNT(*) FROM submissions WHERE user_id = ?",
+                [user_id]
+            ).fetchone()
+            total_subs = subs_count_row[0] if subs_count_row else 0
+
+            new_score = learning_score + xp_gain
+
+            # Update level according to solved milestones
+            if total_solved >= 18:
+                calc_level = 8
+            elif total_solved >= 15:
+                calc_level = 7
+            elif total_solved >= 12:
+                calc_level = 6
+            elif total_solved >= 9:
+                calc_level = 5
+            elif total_solved >= 6:
+                calc_level = 4
+            elif total_solved >= 4:
+                calc_level = 3
+            elif total_solved >= 2:
+                calc_level = 2
+            else:
+                calc_level = 1
+            new_level = max(current_level, calc_level)
 
             conn.execute("""
                 UPDATE learner_state SET
                     active_problem_id = COALESCE(?, active_problem_id),
                     current_topic_id = COALESCE(?, current_topic_id),
+                    current_level = ?,
                     total_solved = ?,
                     total_submissions = ?,
                     current_streak = ?,
                     learning_score = ?,
                     last_active_at = CURRENT_TIMESTAMP
                 WHERE user_id = ?
-            """, [active_problem_id, current_topic_id, total_solved, total_subs, current_streak, new_score, user_id])
+            """, [active_problem_id, current_topic_id, new_level, total_solved, total_subs, current_streak, new_score, user_id])
 
     def get_topic_progress(self, user_id: str = "default_user") -> List[Dict[str, Any]]:
         """Retrieves progress and mastery breakdown for each curriculum topic."""
         with self.manager.get_connection(read_only=True) as conn:
             rows = conn.execute("""
-                SELECT t.id, t.level, t.name, t.slug,
+                SELECT t.id, t.level, t.name, t.slug, t.description,
                        COALESCE(p.total_attempts, 0),
                        COALESCE(p.success_count, 0),
                        COALESCE(p.hints_requested, 0),
@@ -115,13 +165,14 @@ class LearnerRepository:
                     "level": r[1],
                     "name": r[2],
                     "slug": r[3],
-                    "total_attempts": r[4],
-                    "success_count": r[5],
-                    "hints_requested": r[6],
-                    "accuracy_rate": round(float(r[7]), 2),
-                    "mastery_status": r[8],
-                    "last_practiced_at": str(r[9]) if r[9] else None,
-                    "next_review_at": str(r[10]) if r[10] else None
+                    "description": r[4] or "",
+                    "total_attempts": r[5],
+                    "success_count": r[6],
+                    "hints_requested": r[7],
+                    "accuracy_rate": round(float(r[8]), 2),
+                    "mastery_status": r[9],
+                    "last_practiced_at": str(r[10]) if r[10] else None,
+                    "next_review_at": str(r[11]) if r[11] else None
                 }
                 for r in rows
             ]

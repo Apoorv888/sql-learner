@@ -68,10 +68,13 @@ class LearnerMemoryService:
         passed: bool,
         error_message: Optional[str] = None,
         hints_used: int = 0,
+        xp_gain: Optional[int] = None,
         user_id: str = "default_user"
     ) -> Optional[Dict[str, str]]:
         """Updates learner state and registers any detected mistake patterns."""
-        xp_gain = 30 if passed else 5
+        if xp_gain is None:
+            xp_gain = 30 if passed else 5
+
         self.repo.update_learner_state(
             user_id=user_id,
             active_problem_id=problem_id,
